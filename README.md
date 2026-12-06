@@ -13,25 +13,26 @@ First require it.
 
   $ irb
 
-  > require 'rubygems'
   > require 'llremote'
 
 First set it up for connecting
 
-  > LLRemote.setup(:access_token => <your API access token>)
+  > LLRemote.setup(access_token: <your API access token>)
 
 Then initialize the remote logi
 
   > logi = LLRemote::Logi.new(
-  >   :link => "Interesting/New",
-  >   :title => "My shiny new Logi",
-  >   :body => "New things come about...")
+  >   link: "Interesting/New",
+  >   title: "My shiny new Logi",
+  >   body: "New things come about...")
 
 And save it.
 
   > logi.save
 
 It's that easy.
+
+LLRemote requires Ruby 3.4 or newer.
 
 ## Installation
 
@@ -62,3 +63,5 @@ to update the corresponding unit test(s).
 3. Commit your changes (`git commit -am 'Added some feature'`)
 4. Push to the branch (`git push origin my-new-feature`)
 5. Create new Pull Request
+
+Run the tests and the linter with `bundle exec rake`.
