@@ -1,68 +1,53 @@
+# frozen_string_literal: true
+
 #--#
-# Copyright: (c) 2006-2012 Wybo Wiersma <mail@wybowiersma.net>
+# Copyright: (c) 2006-2026 Wybo Wiersma <mail@wybowiersma.net>
 #
 # MIT Licensed
 #++#
-#
+
+require "active_resource"
+require_relative "l_l_remote/version"
+
 # LLRemote allows you to save logis remotely.
+module LLRemote
+  DEFAULT_SERVER_URL = "http://en.logilogi.org"
 
-require 'rubygems'
-require 'atom'
-require 'atom/pub'
-require 'active_resource'
-require 'l_l_remote/version'
+  # Raised when something goes wrong while talking to the server
+  class Error < RuntimeError; end
 
-class LLRemote
-  ### Class-attributes
-  
-  [:access_token,:server_url].each do |cattribute|
-  eval <<FUN
-    def self.#{cattribute}
-      @@#{cattribute}
+  class << self
+    attr_accessor :access_token, :server_url
+
+    # Sets the api-key and other options.
+    #
+    # Options:
+    # * <tt>access_token</tt> = the API key, required
+    # * <tt>server_url</tt> = the logilogi server, defaults to
+    #   http://en.logilogi.org
+    def setup(access_token:, server_url: DEFAULT_SERVER_URL)
+      raise ArgumentError, "Needs :access_token" if access_token.nil?
+
+      self.access_token = access_token
+      self.server_url = server_url.delete_suffix("/")
+      Path.setup
+      Step.setup
+      self
     end
 
-    def self.#{cattribute}=(attr)
-      @@#{cattribute} = attr
-    end
-FUN
-  end
-
-  ### Class-methods
-
-  # Sets the api-key and other options.
-  #
-  # Options:
-  # * <tt>access_token</tt> = the API key, required
-  # * <tt>server_url</tt> = the logilogi server, defaults to
-  #   http://en.logilogi.org
-  #
-  def self.setup(options = {})
-    raise 'Needs :access_token' if options[:access_token].nil?
-
-    LLRemote.access_token = options[:access_token]
-    if options[:server_url]
-      LLRemote.server_url = options[:server_url].gsub(/\/$/,'')
-    else
-      LLRemote.server_url = 'http://en.logilogi.org'
-    end
-    LLRemote::Path.setup
-    LLRemote::Step.setup
-  end
-
-  # Loads a ratom Atom::Entry for the given link.
-  #
-  # For internal use.
-  #
-  def self.load_entry(link)
-    begin
-      return Atom::Entry.load_entry(URI.parse(LLRemote.server_url + '/' + 
-          link + '/do.xml'), :read_timeout => 60)
-    rescue
-      raise 'Error: Can\'t load: ' + link + '. Perhaps wrong link ?'
+    # Loads the LLRemote::Entry for the given link.
+    #
+    # For internal use.
+    def load_entry(link)
+      Entry.parse(Connection.get("#{server_url}/#{link}/do.xml"))
+    rescue StandardError
+      raise Error, "Error: Can't load: #{link}. Perhaps wrong link ?"
     end
   end
 end
 
-require 'l_l_remote/logi'
-require 'l_l_remote/path'
-require 'l_l_remote/step'
+require_relative "l_l_remote/connection"
+require_relative "l_l_remote/entry"
+require_relative "l_l_remote/logi"
+require_relative "l_l_remote/path"
+require_relative "l_l_remote/step"
