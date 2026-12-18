@@ -1,3 +1,15 @@
+*0.8.0* (6 December 2026)
+
+* Modernized for Ruby 3.4 and up (tested on Ruby 4.0)
+* No longer depends on ratom (and thereby on libxml): Atom entries are now
+  read, created and updated with Ruby's own net/http and rexml
+* Options are now keyword arguments
+* LLRemote is a module now, and raises LLRemote::Error (a RuntimeError)
+* Fixed the title of a logi becoming an array after saving or reloading
+* Paths and steps explicitly use XML, as ActiveResource defaults to JSON now
+* Works with https servers
+* Tests moved to Minitest and extended, using WebMock for the server
+
 *0.7.1* (26 June 2012)
 
 * Updated docs
